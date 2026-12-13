@@ -555,16 +555,17 @@ bind-key -T copy-mode-vi Enter send-keys -X copy-pipe-and-cancel 'copy-to-clipbo
 bind-key -T copy-mode-vi D send-keys -X copy-pipe-end-of-line-and-cancel 'copy-to-clipboard' #!important
 bind-key -T copy-mode-vi y send-keys -X copy-pipe-and-cancel 'copy-to-clipboard' #!important
 bind-key -T copy-mode-vi C-j send-keys -X copy-pipe-and-cancel 'copy-to-clipboard' #!important
-bind-key -T copy-mode-vi MouseDragEnd1Pane send-keys -X copy-pipe-and-cancel 'copy-to-clipboard' #!important
+unbind-key -T copy-mode-vi MouseDragEnd1Pane #!important
 bind-key -T copy-mode-vi DoubleClick1Pane select-pane \; send-keys -X select-word \; run-shell -d 0.3 \; send-keys -X copy-pipe-and-cancel 'copy-to-clipboard' #!important
 bind-key -T copy-mode-vi TripleClick1Pane select-pane \; send-keys -X select-line \; run-shell -d 0.3 \; send-keys -X copy-pipe-and-cancel 'copy-to-clipboard' #!important
+set -gw copy-mode-selection-style 'bg=#434C5E,fg=#ECEFF4' #!important
 
 # -- Official Nord tmux ------------------------------------------------------
 # Oh My Tmux! provides behavior and bindings.
 # nordtheme/tmux owns the visual theme.
 set -g @nord_tmux_show_status_content "1"
 set -g @nord_tmux_no_patched_font "0"
-run-shell 'bash "$HOME/dotfiles/v1/tmux/vendor/nord-tmux/nord.tmux"'
+run-shell 'bash "$HOME/dotfiles/tmux/vendor/nord-tmux/nord.tmux"'
 
 # Oh My Tmux! normally expands these values for its own status line.
 # Restore stock values after plugins so Nord keeps its official layout.
@@ -581,3 +582,6 @@ bind C-a send-prefix
 
 # Use tmux's native terminfo when available.
 set -g default-terminal "tmux-256color"
+
+bind-key -T prefix n next-window #!important
+bind-key -T prefix p previous-window #!important

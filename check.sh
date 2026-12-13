@@ -3,7 +3,7 @@
 set -uo pipefail
 
 # ================================================================
-# dotfiles v1 read-only health check
+# dotfiles read-only health check
 #
 # This script performs diagnostics only.
 #
@@ -31,10 +31,7 @@ SCRIPT_DIR="$(
     pwd -P
 )"
 
-REPO_DIR="$(
-    cd -- "${SCRIPT_DIR}/.." 2>/dev/null &&
-    pwd -P
-)"
+REPO_DIR="$SCRIPT_DIR"
 
 ok() {
     PASS_COUNT=$((PASS_COUNT + 1))
@@ -132,12 +129,12 @@ path_contains() {
 # Basic repository
 # ------------------------------------------------
 
-section "dotfiles v1"
+section "dotfiles"
 
 if [ -n "$SCRIPT_DIR" ] && [ -d "$SCRIPT_DIR" ]; then
-    ok "v1 root: ${SCRIPT_DIR}"
+    ok "dotfiles root: ${SCRIPT_DIR}"
 else
-    fail "Cannot determine v1 root"
+    fail "Cannot determine dotfiles root"
 fi
 
 if [ -n "$REPO_DIR" ] && [ -d "${REPO_DIR}/.git" ]; then
@@ -321,32 +318,40 @@ fi
 section "Symlinks"
 
 check_symlink \
-    "${SCRIPT_DIR}/shell/zsh/.zshrc" \
+    "${SCRIPT_DIR}/.zshrc" \
     "${HOME}/.zshrc"
 
 check_symlink \
-    "${SCRIPT_DIR}/shell/bash/bashrc" \
+    "${SCRIPT_DIR}/.bashrc" \
     "${HOME}/.bashrc"
 
 check_symlink \
-    "${SCRIPT_DIR}/tmux/.tmux.conf" \
+    "${SCRIPT_DIR}/.tmux.conf" \
     "${HOME}/.tmux.conf"
 
 check_symlink \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local" \
+    "${SCRIPT_DIR}/.tmux.conf.local" \
     "${HOME}/.tmux.conf.local"
 
 check_symlink \
-    "${SCRIPT_DIR}/nvim" \
-    "${HOME}/.config/nvim-v1"
+    "${SCRIPT_DIR}/.config/nvim" \
+    "${HOME}/.config/nvim"
 
 check_symlink \
-    "${SCRIPT_DIR}/starship/starship.toml" \
+    "${SCRIPT_DIR}/.config/starship.toml" \
     "${HOME}/.config/starship.toml"
 
 check_symlink \
     "${SCRIPT_DIR}/tmux/bin/copy-to-clipboard" \
     "${HOME}/.local/bin/copy-to-clipboard"
+
+check_symlink \
+    "${SCRIPT_DIR}/.vimrc" \
+    "${HOME}/.vimrc"
+
+check_symlink \
+    "${SCRIPT_DIR}/.ascii_arts" \
+    "${HOME}/.ascii_arts"
 
 # ------------------------------------------------
 # PATH and shell
@@ -445,7 +450,7 @@ fi
 
 if grep -Eq \
     '^[[:space:]]*set[[:space:]]+-g[[:space:]]+prefix[[:space:]]+C-a([[:space:]]|$)' \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local"; then
+    "${SCRIPT_DIR}/.tmux.conf.local"; then
     ok "tmux prefix: C-a"
 else
     fail "tmux prefix C-a not found"
@@ -453,7 +458,7 @@ fi
 
 if grep -Eq \
     '^[[:space:]]*set[[:space:]]+-g[[:space:]]+default-terminal[[:space:]]+"?tmux-256color"?([[:space:]]|$)' \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local"; then
+    "${SCRIPT_DIR}/.tmux.conf.local"; then
     ok "tmux default-terminal: tmux-256color"
 else
     fail "tmux default-terminal tmux-256color not found"
@@ -467,7 +472,7 @@ fi
 
 if grep -Fq \
     'vendor/nord-tmux/nord.tmux' \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local"; then
+    "${SCRIPT_DIR}/.tmux.conf.local"; then
     ok "tmux loads vendored Nord theme"
 else
     fail "Nord tmux loader missing"
@@ -475,7 +480,7 @@ fi
 
 if grep -Fq \
     '@nord_tmux_show_status_content' \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local"; then
+    "${SCRIPT_DIR}/.tmux.conf.local"; then
     ok "Nord tmux status configuration found"
 else
     warn "Nord tmux status option not found"
@@ -489,7 +494,7 @@ fi
 
 if grep -Fq \
     'copy-to-clipboard' \
-    "${SCRIPT_DIR}/tmux/.tmux.conf.local"; then
+    "${SCRIPT_DIR}/.tmux.conf.local"; then
     ok "tmux copy-mode uses clipboard wrapper"
 else
     fail "tmux clipboard wrapper binding not found"
@@ -527,7 +532,7 @@ fi
 # Neovim
 # ------------------------------------------------
 
-section "Neovim v1"
+section "Neovim"
 
 NVIM_CONFIG_FILES=(
     init.lua
@@ -542,7 +547,7 @@ NVIM_CONFIG_FILES=(
 )
 
 for config_file in "${NVIM_CONFIG_FILES[@]}"; do
-    if [ -f "${SCRIPT_DIR}/nvim/${config_file}" ]; then
+    if [ -f "${SCRIPT_DIR}/.config/nvim/${config_file}" ]; then
         ok "Neovim config: ${config_file}"
     else
         fail "Neovim config missing: ${config_file}"
@@ -551,17 +556,17 @@ done
 
 if grep -Eq \
     'require[[:space:]]*\([[:space:]]*"config\.lazy"[[:space:]]*\)' \
-    "${SCRIPT_DIR}/nvim/init.lua"; then
+    "${SCRIPT_DIR}/.config/nvim/init.lua"; then
     ok "init.lua loads config.lazy"
 else
     fail "init.lua does not load config.lazy"
 fi
 
-if grep -Fq 'LazyVim/LazyVim' "${SCRIPT_DIR}/nvim/lua/config/lazy.lua" &&
+if grep -Fq 'LazyVim/LazyVim' "${SCRIPT_DIR}/.config/nvim/lua/config/lazy.lua" &&
    grep -Eq 'import[[:space:]]*=[[:space:]]*"lazyvim\.plugins"' \
-       "${SCRIPT_DIR}/nvim/lua/config/lazy.lua" &&
+       "${SCRIPT_DIR}/.config/nvim/lua/config/lazy.lua" &&
    grep -Eq 'import[[:space:]]*=[[:space:]]*"plugins"' \
-       "${SCRIPT_DIR}/nvim/lua/config/lazy.lua"; then
+       "${SCRIPT_DIR}/.config/nvim/lua/config/lazy.lua"; then
     ok "LazyVim starter plugin imports found"
 else
     fail "LazyVim starter plugin imports incomplete"
@@ -569,7 +574,7 @@ fi
 
 if grep -Fq \
     'lazyvim.plugins.extras.lang.clangd' \
-    "${SCRIPT_DIR}/nvim/lazyvim.json"; then
+    "${SCRIPT_DIR}/.config/nvim/lazyvim.json"; then
     ok "LazyVim Extra: lang.clangd"
 else
     fail "LazyVim lang.clangd Extra missing"
@@ -577,27 +582,27 @@ fi
 
 if grep -Eq \
     'lazyvim\.plugins\.extras\.lang\.python|basedpyright|pyright|venv-selector|lazyvim_python_lsp' \
-    "${SCRIPT_DIR}/nvim/lazyvim.json" \
-    "${SCRIPT_DIR}/nvim/init.lua" \
-    "${SCRIPT_DIR}/nvim/lua/config/"*.lua \
-    "${SCRIPT_DIR}/nvim/lua/plugins/"*.lua; then
+    "${SCRIPT_DIR}/.config/nvim/lazyvim.json" \
+    "${SCRIPT_DIR}/.config/nvim/init.lua" \
+    "${SCRIPT_DIR}/.config/nvim/lua/config/"*.lua \
+    "${SCRIPT_DIR}/.config/nvim/lua/plugins/"*.lua; then
     fail "Python-specific LazyVim configuration found"
 else
     ok "Python-specific LazyVim configuration absent"
 fi
 
-if grep -Fq 'nordtheme/vim' \
-       "${SCRIPT_DIR}/nvim/lua/plugins/colorscheme.lua" &&
-   grep -Eq 'colorscheme[[:space:]]*=[[:space:]]*"nord"' \
-       "${SCRIPT_DIR}/nvim/lua/plugins/colorscheme.lua"; then
-    ok "Neovim Nord plugin and colorscheme configured"
+if grep -Fq 'catppuccin/nvim' \
+       "${SCRIPT_DIR}/.config/nvim/lua/plugins/colorscheme.lua" &&
+   grep -Eq 'colorscheme[[:space:]]*=[[:space:]]*"catppuccin"' \
+       "${SCRIPT_DIR}/.config/nvim/lua/plugins/colorscheme.lua"; then
+    ok "Neovim Catppuccin plugin and colorscheme configured"
 else
-    fail "Neovim Nord configuration incomplete"
+    fail "Neovim Catppuccin configuration incomplete"
 fi
 
-if [ ! -e "${SCRIPT_DIR}/nvim/nvim-pack-lock.json" ] &&
-   [ ! -e "${SCRIPT_DIR}/nvim/KICKSTART_UPSTREAM_COMMIT" ] &&
-   [ ! -d "${SCRIPT_DIR}/nvim/lua/kickstart" ]; then
+if [ ! -e "${SCRIPT_DIR}/.config/nvim/nvim-pack-lock.json" ] &&
+   [ ! -e "${SCRIPT_DIR}/.config/nvim/KICKSTART_UPSTREAM_COMMIT" ] &&
+   [ ! -d "${SCRIPT_DIR}/.config/nvim/lua/kickstart" ]; then
     ok "Old Kickstart metadata and configuration absent"
 else
     fail "Old Kickstart metadata or configuration remains"
@@ -607,29 +612,29 @@ if grep -RIEq \
     --include='*.lua' \
     --include='*.json' \
     'vim\.pack|packadd' \
-    "${SCRIPT_DIR}/nvim"; then
+    "${SCRIPT_DIR}/.config/nvim"; then
     fail "Old vim.pack configuration found"
 else
     ok "Old vim.pack configuration absent"
 fi
 
-if [ -d "${SCRIPT_DIR}/nvim/.git" ]; then
+if [ -d "${SCRIPT_DIR}/.config/nvim/.git" ]; then
     fail "Nested .git found in Neovim configuration"
 else
     ok "Nested .git absent from Neovim configuration"
 fi
 
-if env NVIM_APPNAME=nvim-v1 /usr/local/bin/nvim --headless \
-    '+lua assert(vim.g.colors_name == "nord", "expected nord")' \
+if nvim --headless \
+    '+lua assert(vim.g.colors_name == "catppuccin", "expected catppuccin")' \
     '+lua assert(package.loaded["lazy"], "lazy.nvim not loaded")' \
     '+lua assert(package.loaded["lazyvim.config"], "LazyVim not loaded")' \
     '+qa' >/dev/null 2>&1; then
-    ok "LazyVim runtime and Nord colorscheme"
+    ok "LazyVim runtime and Catppuccin colorscheme"
 else
-    fail "LazyVim runtime or Nord colorscheme validation failed"
+    fail "LazyVim runtime or Catppuccin colorscheme validation failed"
 fi
 
-MASON_CLANGD="${HOME}/.local/share/nvim-v1/mason/bin/clangd"
+MASON_CLANGD="${XDG_DATA_HOME:-${HOME}/.local/share}/nvim/mason/bin/clangd"
 
 if [ -x "$MASON_CLANGD" ]; then
     ok "Mason clangd: ${MASON_CLANGD}"
@@ -666,7 +671,7 @@ fi
 
 if grep -Fq \
     'starship init zsh' \
-    "${SCRIPT_DIR}/shell/zsh/.zshrc"; then
+    "${SCRIPT_DIR}/.zshrc"; then
     ok "Starship enabled in Zsh"
 else
     fail "Starship Zsh initialization missing"
@@ -674,7 +679,7 @@ fi
 
 if grep -Fq \
     'starship init bash' \
-    "${SCRIPT_DIR}/shell/bash/bashrc"; then
+    "${SCRIPT_DIR}/.bashrc"; then
     ok "Starship enabled in Bash"
 else
     fail "Starship Bash initialization missing"
@@ -682,7 +687,7 @@ fi
 
 if grep -Fq \
     'zoxide init zsh' \
-    "${SCRIPT_DIR}/shell/zsh/.zshrc"; then
+    "${SCRIPT_DIR}/.zshrc"; then
     ok "zoxide enabled in Zsh"
 else
     fail "zoxide Zsh initialization missing"
@@ -690,7 +695,7 @@ fi
 
 if grep -Fq \
     'zoxide init bash' \
-    "${SCRIPT_DIR}/shell/bash/bashrc"; then
+    "${SCRIPT_DIR}/.bashrc"; then
     ok "zoxide enabled in Bash"
 else
     fail "zoxide Bash initialization missing"
@@ -703,13 +708,13 @@ fi
 section "Safety invariants"
 
 if [ ! -L "${HOME}/.profile" ]; then
-    ok ".profile is not managed by v1 symlink"
+    ok ".profile is not managed by a dotfiles symlink"
 else
     warn ".profile is a symlink; verify this was intentional"
 fi
 
 if [ ! -L "${HOME}/.zprofile" ]; then
-    ok ".zprofile is not managed by v1 symlink"
+    ok ".zprofile is not managed by a dotfiles symlink"
 else
     warn ".zprofile is a symlink; verify this was intentional"
 fi

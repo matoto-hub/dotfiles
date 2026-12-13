@@ -26,10 +26,6 @@ alias l='ls -CF'
 alias grep='grep --color=auto'
 alias diff='diff --color=auto'
 
-# Neovim v1.
-alias v='NVIM_APPNAME=nvim-v1 nvim'
-alias nvim-v1='NVIM_APPNAME=nvim-v1 nvim'
-
 # Debian/Ubuntu package installs bat as "batcat".
 if ! command -v bat >/dev/null 2>&1 &&
    command -v batcat >/dev/null 2>&1; then

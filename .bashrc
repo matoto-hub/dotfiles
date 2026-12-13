@@ -1,5 +1,5 @@
 # ================================================================
-# Bash v1
+# Bash
 # ================================================================
 
 # Interactive shells only.
@@ -23,8 +23,8 @@ shopt -s checkwinsize
 # Shared Bash/Zsh configuration
 # ------------------------------------------------
 
-if [ -f "$HOME/dotfiles/v1/shell/common.sh" ]; then
-    . "$HOME/dotfiles/v1/shell/common.sh"
+if [ -f "$HOME/dotfiles/shell/common.sh" ]; then
+    . "$HOME/dotfiles/shell/common.sh"
 fi
 
 # ------------------------------------------------
