@@ -1,5 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
+palette = "tokyo_night"
 format = """
 [](#a3aed2)\
 $os\
@@ -165,3 +166,7 @@ show_always = true
 style_user = 'bg:#a3aed2 fg:#090c0c'
 style_root = 'bg:#a3aed2 fg:#090c0c bold'
 format = '[$user ]($style)'
+
+[palettes.tokyo_night]
+color_blue = "#212736"
+color_fg0 = "#769ff0"
