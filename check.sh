@@ -20,7 +20,7 @@ set -uo pipefail
 # ================================================================
 
 EXPECTED_NEOVIM_VERSION="0.12.4"
-EXPECTED_STARSHIP_VERSION="1.22.1"
+EXPECTED_STARSHIP_VERSION="1.28.0"
 
 PASS_COUNT=0
 WARN_COUNT=0
@@ -593,7 +593,7 @@ fi
 
 if grep -Fq 'catppuccin/nvim' \
        "${SCRIPT_DIR}/.config/nvim/lua/plugins/colorscheme.lua" &&
-   grep -Eq 'colorscheme[[:space:]]*=[[:space:]]*"catppuccin"' \
+   grep -Eq 'colorscheme[[:space:]]*=[[:space:]]*"catppuccin-mocha"' \
        "${SCRIPT_DIR}/.config/nvim/lua/plugins/colorscheme.lua"; then
     ok "Neovim Catppuccin plugin and colorscheme configured"
 else
@@ -625,7 +625,7 @@ else
 fi
 
 if nvim --headless \
-    '+lua assert(vim.g.colors_name == "catppuccin", "expected catppuccin")' \
+    '+lua assert(vim.g.colors_name == "catppuccin-mocha", "expected catppuccin-mocha")' \
     '+lua assert(package.loaded["lazy"], "lazy.nvim not loaded")' \
     '+lua assert(package.loaded["lazyvim.config"], "LazyVim not loaded")' \
     '+qa' >/dev/null 2>&1; then

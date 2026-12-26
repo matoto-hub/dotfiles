@@ -24,7 +24,7 @@ set -euo pipefail
 # ================================================================
 
 NEOVIM_VERSION="0.12.4"
-STARSHIP_VERSION="1.22.1"
+STARSHIP_VERSION="1.28.0"
 
 MODE=""
 

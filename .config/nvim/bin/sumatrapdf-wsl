@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+
+tex=$(wslpath -aw "$1")
+line=$2
+pdf=$(wslpath -aw "$3")
+
+sumatra=$(command -v SumatraPDF.exe || :)
+if [ -z "$sumatra" ]; then
+    windows_appdata=$( (cd /mnt/c && cmd.exe /d /c 'echo %LOCALAPPDATA%') | tr -d '\r')
+    user_appdata=$(wslpath -u "$windows_appdata")
+    for candidate in "$user_appdata/SumatraPDF/SumatraPDF.exe" \
+        '/mnt/c/Program Files/SumatraPDF/SumatraPDF.exe' \
+        '/mnt/c/Program Files (x86)/SumatraPDF/SumatraPDF.exe'; do
+        if [ -x "$candidate" ]; then
+            sumatra=$candidate
+            break
+        fi
+    done
+fi
+
+if [ -z "$sumatra" ]; then
+    printf '%s\n' 'SumatraPDF.exe was not found on Windows.' >&2
+    exit 1
+fi
+
+exec "$sumatra" -reuse-instance -forward-search "$tex" "$line" "$pdf"

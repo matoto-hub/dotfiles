@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+case "$1" in
+    /*) tex=$1 ;;
+    *) tex=$(wslpath -u "$1") ;;
+esac
+
+case "$2" in
+    ''|*[!0-9]*) exit 2 ;;
+esac
+
+VIMTEX_SUMATRA_FILE=$(realpath -e -- "$tex")
+VIMTEX_SUMATRA_LINE=$2
+export VIMTEX_SUMATRA_FILE VIMTEX_SUMATRA_LINE
+
+exec nvim --headless -i NONE -n \
+    -c 'lua vim.fn["vimtex#view#inverse_search_cmd"](tonumber(vim.env.VIMTEX_SUMATRA_LINE), vim.env.VIMTEX_SUMATRA_FILE, 0)'
